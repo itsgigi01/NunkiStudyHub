@@ -132,7 +132,11 @@ un 404 dentro del layout. React Router compara sin distinguir mayúsculas, así 
 - `components/atoms|molecules|organisms`: un componente por carpeta, con `Component.jsx` y `Component.scss`.
   Átomos: Input, Select, Button, Badge, Avatar, Modal y Spinner. Moléculas: `TaskFormModal`, `SubjectForm`,
   `SearchBar`, `Breadcrumb`, `StateBlock` y `SessionCharts`. Organismos: Layout, Navbar, Sidebar y TaskPanel.
-- `context/`: `AuthContext`, `ThemeContext` (tema claro/oscuro) y `NotificationContext` (toasts con `useNotify`).
+- `context/`: `AuthContext`, `ThemeContext` (tema claro/oscuro), `NotificationContext` (toasts con `useNotify`) y `PomodoroContext`, que aloja el temporizador en el layout
+  para que siga corriendo, y guarde la sesión al terminar, aunque se cambie de pantalla (la barra superior muestra el
+  tiempo restante fuera de Pomodoro). Recargar la página lo reinicia.
+  `MusicContext` guarda la playlist elegida y `MiniPlayer` (en el layout) mantiene montado el `<iframe>` de Spotify, que
+  queda como reproductor flotante abajo a la izquierda (minimizable) y no se corta al cambiar de pantalla.
 - `hooks/`: `useForm`, `useModal`, `usePomodoro` y `useDialog` (Esc y foco atrapado en diálogos).
 - `pages/`: una carpeta por pantalla, con su JSX y SCSS.
 - `services/`: axios base más un archivo por recurso, con una caché mínima (`cache.js`).

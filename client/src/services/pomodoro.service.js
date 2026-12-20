@@ -7,4 +7,4 @@ export const peekStats = (params = {}) => peekCache(statsKey(params));
 export const getStats = (params = {}) =>
   cachedRequest(statsKey(params), () => api.get("/pomodoros/stats", { params }).then((r) => r.data));
 export const createSession = (data) =>
-  api.post("/pomodoros", data).then((r) => { clearCache("stats"); return r.data; });
+  api.post("/pomodoros", data).then((r) => { clearCache("stats"); clearCache("tasks"); return r.data; });

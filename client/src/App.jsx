@@ -1,7 +1,9 @@
 ﻿import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
+import { MusicProvider } from "./context/MusicContext.jsx";
 import { NotificationProvider } from "./context/NotificationContext.jsx";
+import { PomodoroProvider } from "./context/PomodoroContext.jsx";
 import Layout from "./components/organisms/Layout/Layout.jsx";
 import Login from "./pages/Login/Login.jsx";
 import Home from "./pages/Home/Home.jsx";
@@ -34,7 +36,7 @@ export default function App() {
             <Routes>
               <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
               <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
-              <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+              <Route element={<ProtectedRoute><MusicProvider><PomodoroProvider><Layout /></PomodoroProvider></MusicProvider></ProtectedRoute>}>
                 <Route path="/home" element={<Home />} />
                 <Route path="/subjects" element={<Subjects />} />
                 <Route path="/subjects/:id" element={<SubjectDetail />} />

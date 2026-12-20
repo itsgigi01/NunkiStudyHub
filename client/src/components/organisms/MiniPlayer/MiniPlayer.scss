@@ -1,0 +1,51 @@
+@use "../../../styles/variables" as *;
+
+.mini-player {
+  position: fixed;
+  bottom: $space-3;
+  left: calc(#{$sidebar-width} + #{$space-3});
+  width: 340px;
+  max-width: calc(100vw - #{$space-4});
+  background: var(--surface-lowest);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(31, 36, 48, 0.18);
+  overflow: hidden;
+  z-index: 1000;
+}
+.mini-player-bar {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 4px 6px 4px $space-2;
+  color: var(--on-surface);
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  font-weight: 500;
+}
+.mini-player-bar > .material-symbols-outlined { font-size: 18px; color: var(--primary); }
+.mini-player-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-player-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+.mini-player-btn:hover { background: var(--surface-container); color: var(--on-surface); }
+.mini-player-btn .material-symbols-outlined { font-size: 20px; }
+.mini-player-body { height: 152px; transition: height var(--motion-state); }
+.mini-player-body iframe { display: block; border: 0; }
+.mini-player.is-collapsed .mini-player-body { height: 0; }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mini-player { left: calc(#{$sidebar-rail} + #{$space-3}); }
+}
+@media (max-width: 767px) {
+  .mini-player { left: $space-2; width: min(340px, calc(100vw - #{$space-4})); }
+}

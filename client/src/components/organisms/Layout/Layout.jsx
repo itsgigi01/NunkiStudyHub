@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from "react";
 import { Outlet, useLocation, matchPath } from "react-router-dom";
+import MiniPlayer from "../MiniPlayer/MiniPlayer.jsx";
 import Navbar from "../Navbar/Navbar.jsx";
 import Sidebar from "../Sidebar/Sidebar.jsx";
 import { listSubjects } from "../../../services/subject.service.js";
@@ -56,6 +57,7 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
+      <MiniPlayer />
     </div>
   );
 }

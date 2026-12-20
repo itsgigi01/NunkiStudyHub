@@ -41,6 +41,14 @@ export function usePomodoro({ settings, onComplete }) {
   const [running, setRunning] = useState(false);
   const [completedFocus, setCompletedFocus] = useState(0);
 
+  // Ahora el hook persiste entre pantallas: si se cambian las duraciones en Configuración y el
+  // temporizador está detenido, el tiempo mostrado se ajusta a la nueva duración.
+  const [seenDurations, setSeenDurations] = useState(durations);
+  if (seenDurations !== durations) {
+    setSeenDurations(durations);
+    if (!running) setRemaining(durations[MODE_MINUTES[mode]] * 60);
+  }
+
   const endAtRef = useRef(0);
   const startedAtRef = useRef(null);
   const finishedRef = useRef(false);

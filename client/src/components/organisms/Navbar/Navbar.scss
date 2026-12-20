@@ -63,3 +63,23 @@
   .navbar { left: 0; padding: 0 $space-3; }
   .nav-toggle { display: inline-flex; }
 }
+
+.nav-right { gap: $space-2; }
+.nav-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-1 $space-3;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  font-weight: 500;
+  transition: filter var(--motion-state);
+}
+.nav-timer:hover { filter: brightness(0.97); }
+.nav-timer .material-symbols-outlined { font-size: 18px; }
+.nav-timer-time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) { .nav-timer-mode { display: none; } }

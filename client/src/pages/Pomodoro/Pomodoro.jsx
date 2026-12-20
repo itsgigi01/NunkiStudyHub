@@ -1,11 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Spinner from "../../components/atoms/Spinner/Spinner.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useNotify } from "../../context/NotificationContext.jsx";
-import { MODE_LABEL, usePomodoro } from "../../hooks/usePomodoro.js";
+import { useMusic } from "../../context/MusicContext.jsx";
+import { usePomodoroTimer } from "../../context/PomodoroContext.jsx";
+import { MODE_LABEL } from "../../hooks/usePomodoro.js";
 import { listTasks, peekTasks } from "../../services/task.service.js";
-import { createSession, getStats, peekStats } from "../../services/pomodoro.service.js";
+import { getStats, peekStats } from "../../services/pomodoro.service.js";
 import { addPlaylist, removePlaylist } from "../../services/user.service.js";
 import { POMODORO_DEFAULTS } from "../../utils/constants.js";
 import { dateKey, formatMinutes } from "../../utils/formatters.js";
@@ -13,11 +15,6 @@ import "./Pomodoro.scss";
 
 const SessionCharts = lazy(() => import("../../components/molecules/SessionCharts/SessionCharts.jsx"));
 const SPOTIFY = /spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?playlist\/[\w-]+/i;
-
-const toEmbed = (url) => {
-  const match = url?.match(/spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?(playlist|album|track|artist|episode|show)\/([a-zA-Z0-9]+)/);
-  return match ? `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0` : "";
-};
 
 const RING = { size: 256, stroke: 8, r: 112 };
 const CIRC = 2 * Math.PI * RING.r;
@@ -47,12 +44,8 @@ export default function Pomodoro() {
   const notify = useNotify();
   const location = useLocation();
   const [tasks, setTasks] = useState(() => (peekTasks() || []).filter((t) => t.status !== "done"));
-  const [taskId, setTaskId] = useState(location.state?.taskId || "");
-  const settings = useMemo(() => {
-    const p = user?.settings?.pomodoro;
-    return p ? { focusMin: p.focusMin, shortBreakMin: p.shortBreakMin, longBreakMin: p.longBreakMin, longBreakEvery: p.longBreakEvery } : POMODORO_DEFAULTS;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- primitive deps keep the object stable so usePomodoro's reset effect doesn't fire every render
-  }, [user?.settings?.pomodoro?.focusMin, user?.settings?.pomodoro?.shortBreakMin, user?.settings?.pomodoro?.longBreakMin, user?.settings?.pomodoro?.longBreakEvery]);
+  const pomodoro = usePomodoroTimer();
+  const { settings, taskId, setTaskId, sessionsVersion } = pomodoro;
   const [range, setRange] = useState("7d");
   const [weekStats, setWeekStats] = useState(() => peekStats({ range: "7d" }) || null);
   const [monthStats, setMonthStats] = useState(() => peekStats({ range: "30d" }) || null);
@@ -60,9 +53,15 @@ export default function Pomodoro() {
   const playlists = user?.playlists || [];
   const [playlistName, setPlaylistName] = useState("");
   const [playlistUrl, setPlaylistUrl] = useState("");
-  const [pickedPlaylist, setPickedPlaylist] = useState("");
-  const activePlaylist = playlists.find((playlist) => playlist._id === pickedPlaylist) || playlists[0];
-  const [refresh, setRefresh] = useState(0);
+  const music = useMusic();
+  const activePlaylist = music.playlist;
+
+  // Llegar desde "Iniciar pomodoro" o "Estudiar esta materia" elige la tarea, salvo que ya haya un enfoque corriendo.
+  const incomingTaskId = location.state?.taskId;
+  useEffect(() => {
+    if (incomingTaskId && !pomodoro.running) setTaskId(incomingTaskId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo debe reaccionar al llegar a la pantalla
+  }, [incomingTaskId]);
 
   useEffect(() => {
     let alive = true;
@@ -82,26 +81,10 @@ export default function Pomodoro() {
       })
       .catch(() => { if (alive) notify.error("No se pudieron cargar las estadísticas") });
     return () => { alive = false; };
-  }, [refresh, notify]);
+  }, [sessionsVersion, notify]);
 
-  const recordSession = async (session) => {
-    try {
-      await createSession({ ...session, completed: true, task: taskId || null });
-      notify.success("Sesión de enfoque guardada.");
-      setRefresh((n) => n + 1);
-    } catch (err) {
-      notify.error(err.response?.data?.message || "No se pudo guardar la sesión");
-    }
-  };
-
-  const pomodoro = usePomodoro({ settings, onComplete: recordSession });
   const activeTask = tasks.find((task) => task._id === taskId);
   const total = (settings[{ focus: "focusMin", short_break: "shortBreakMin", long_break: "longBreakMin" }[pomodoro.mode]] || 25) * 60;
-
-  useEffect(() => {
-    document.title = `${pomodoro.formatted} - ${MODE_LABEL[pomodoro.mode]} | Nunki`;
-    return () => { document.title = "Nunki"; };
-  }, [pomodoro.formatted, pomodoro.mode]);
 
   const handleAddPlaylist = async (e) => {
     e.preventDefault();
@@ -112,7 +95,8 @@ export default function Pomodoro() {
     try {
       const next = await addPlaylist({ name, spotifyUrl: url });
       updateUser({ playlists: next });
-      setPickedPlaylist(next[next.length - 1]?._id || "");
+      const added = next[next.length - 1];
+      if (added?._id) music.play(added._id);
       setPlaylistName("");
       setPlaylistUrl("");
       notify.success("Playlist guardada.");
@@ -125,7 +109,6 @@ export default function Pomodoro() {
     try {
       const next = await removePlaylist(id);
       updateUser({ playlists: next });
-      setPickedPlaylist((current) => (current === id ? "" : current));
     } catch (err) {
       notify.error(err.response?.data?.message || "No se pudo quitar la playlist");
     }
@@ -133,7 +116,6 @@ export default function Pomodoro() {
 
   const weekView = toStatsView(weekStats);
   const chartView = range === "7d" ? weekView : toStatsView(monthStats);
-  const embed = toEmbed(activePlaylist?.spotifyUrl);
   const cyclePos = pomodoro.completedFocus % POMODORO_DEFAULTS.longBreakEvery;
   const progress = total > 0 ? (total - pomodoro.remaining) / total : 0;
   const dashOffset = CIRC * (1 - progress);
@@ -237,19 +219,16 @@ export default function Pomodoro() {
           </form>
 
           <div className="player-area">
-            {embed ? (
-              <iframe
-                title="Reproductor de Spotify"
-                src={embed}
-                width="100%"
-                height="152"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-              />
+            {activePlaylist ? (
+              <div className="player-empty">
+                <span className="material-symbols-outlined" aria-hidden="true">graphic_eq</span>
+                <span>Sonando: <strong>{activePlaylist.name || "Playlist de Spotify"}</strong>. El reproductor queda abajo a la izquierda y sigue en todas las pantallas.</span>
+                <button type="button" className="btn-outline-pomo btn-small" onClick={music.stop}>Detener</button>
+              </div>
             ) : (
               <div className="player-empty">
                 <span className="material-symbols-outlined" aria-hidden="true">headphones</span>
-                <span>Pegá una URL de Spotify y cargala para escuchar acá.</span>
+                <span>Cargá o elegí una playlist para escuchar. La música sigue sonando aunque cambies de pantalla.</span>
               </div>
             )}
           </div>
@@ -262,7 +241,7 @@ export default function Pomodoro() {
               <div className="playlist-list">
                 {playlists.map((playlist) => (
                   <div key={playlist._id} className={`playlist-row ${activePlaylist?._id === playlist._id ? "active" : ""}`}>
-                    <button type="button" className="playlist-pick" onClick={() => setPickedPlaylist(playlist._id)}>
+                    <button type="button" className="playlist-pick" onClick={() => music.play(playlist._id)}>
                       <span className="playlist-name">{playlist.name || "Playlist de Spotify"}</span>
                     </button>
                     <button type="button" className="playlist-remove" aria-label={`Quitar playlist ${playlist.name || ""}`.trim()} onClick={() => handleRemovePlaylist(playlist._id)}>
