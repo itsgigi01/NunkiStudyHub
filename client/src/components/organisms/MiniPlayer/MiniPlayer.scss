@@ -39,9 +39,18 @@
 }
 .mini-player-btn:hover { background: var(--surface-container); color: var(--on-surface); }
 .mini-player-btn .material-symbols-outlined { font-size: 20px; }
-.mini-player-body { height: 152px; transition: height var(--motion-state); }
+.mini-player-body { height: 152px; }
 .mini-player-body iframe { display: block; border: 0; }
-.mini-player.is-collapsed .mini-player-body { height: 0; }
+/* Minimizado: el iframe sale de la pantalla (no se recarga ni se oculta con display:none, así el audio sigue)
+   y no puede tapar la barra ni quedar como una capa negra que bloquee los clics. */
+.mini-player.is-collapsed .mini-player-body {
+  position: fixed;
+  top: 0;
+  left: -400px;
+  width: 340px;
+  height: 152px;
+  pointer-events: none;
+}
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .mini-player { left: calc(#{$sidebar-rail} + #{$space-3}); }
