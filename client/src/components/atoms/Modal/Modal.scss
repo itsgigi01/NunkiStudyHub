@@ -1,0 +1,42 @@
+﻿@use "../../../styles/variables" as *;
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--on-surface) 32%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: $space-3;
+}
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - #{$space-5});
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  animation: modal-in $motion-enter both;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
+.modal-header {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.modal-header h2 { margin: 0; font-size: var(--text-headline-sm); line-height: var(--leading-headline-sm); font-weight: 500; }
+.modal-close { background: none; border: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--on-surface-variant); }
+.modal-close:hover { color: var(--on-surface); }
+.modal-body { padding: $space-4; overflow-y: auto; min-height: 0; }

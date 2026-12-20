@@ -1,0 +1,14 @@
+﻿.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-label-md);
+  font-weight: 600;
+}
+.avatar-sm { width: 32px; height: 32px; }

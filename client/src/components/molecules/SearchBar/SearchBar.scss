@@ -1,0 +1,30 @@
+﻿@use "../../../styles/variables" as *;
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  width: 100%;
+  max-width: 320px;
+  padding: 0 $space-3;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+  color: var(--on-surface-variant);
+  transition: border-color var(--motion-state);
+}
+.search-bar:focus-within { border-color: var(--primary); outline: 2px solid var(--focus); outline-offset: 1px; }
+.search-bar .material-symbols-outlined { font-size: 20px; }
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  padding: $space-2 0;
+  border: none;
+  background: transparent;
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
+.search-bar input:focus { outline: none; }
+.search-bar input::placeholder { color: var(--on-surface-variant); }

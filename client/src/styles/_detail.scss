@@ -1,0 +1,164 @@
+@use "./variables" as *;
+
+/* Piezas compartidas por las pantallas de detalle (materia y tarea) y las carpetas de tareas. */
+
+.breadcrumb { display: flex; align-items: center; gap: $space-1; min-width: 0; color: var(--on-surface-variant); }
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: var(--text-label-lg);
+  line-height: var(--leading-label-lg);
+  letter-spacing: var(--tracking-label-lg);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  transition: color var(--motion-state);
+}
+.breadcrumb a:hover { color: var(--on-surface); }
+.breadcrumb .material-symbols-outlined { font-size: 16px; }
+.breadcrumb-sep { font-size: var(--text-body-md); }
+.breadcrumb-current {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-label-lg);
+  line-height: var(--leading-label-lg);
+  letter-spacing: var(--tracking-label-lg);
+  font-weight: 500;
+  color: var(--on-surface);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-page { display: flex; flex-direction: column; gap: $space-6; }
+.detail-head { display: flex; flex-direction: column; gap: $space-3; }
+.detail-head-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: $space-3; }
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: $space-2; }
+.detail-actions .material-symbols-outlined, .btn .material-symbols-outlined { font-size: 20px; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: $space-5; align-items: start; }
+.detail-main { display: flex; flex-direction: column; gap: $space-5; min-width: 0; }
+.detail-aside { display: flex; flex-direction: column; gap: $space-4; min-width: 0; }
+
+.surface-card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-lowest);
+}
+.surface-card.is-low { background: var(--surface-low); }
+.surface-card.is-flush { padding: 0; gap: 0; overflow: hidden; }
+.surface-card h2 {
+  font-size: var(--text-title-md);
+  line-height: var(--leading-title-md);
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.surface-card-head { display: flex; align-items: center; justify-content: space-between; gap: $space-2; }
+.surface-card.is-flush > .surface-card-head {
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface-low);
+}
+.card-aside-label {
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  letter-spacing: var(--tracking-label-md);
+  font-weight: 500;
+}
+.mono-sm {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  line-height: var(--leading-mono-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+.mono-sm.is-accent { color: var(--primary); }
+
+.metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $space-3; }
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  padding: $space-4;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-lowest);
+}
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-headline-md);
+  line-height: var(--leading-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.metric-note { color: var(--on-surface-variant); font-size: var(--text-body-md); line-height: var(--leading-body-md); }
+
+.info-list { display: flex; flex-direction: column; gap: $space-2; margin: 0; }
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  padding: $space-1 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.info-row:last-child { border-bottom: 0; }
+.info-row dt { color: var(--on-surface-variant); font-size: var(--text-label-md); line-height: var(--leading-label-md); font-weight: 500; }
+.info-row dd { margin: 0; text-align: right; font-size: var(--text-body-md); line-height: var(--leading-body-md); }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  letter-spacing: var(--tracking-label-md);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pill-in_progress, .pill-high { background: var(--primary-container); color: var(--on-primary-container); }
+.pill-done, .pill-low { background: var(--secondary-container); color: var(--on-secondary-container); }
+.pill-dot { width: 6px; height: 6px; border-radius: var(--radius-full); flex-shrink: 0; }
+a.pill { transition: opacity var(--motion-state); }
+a.pill:hover { opacity: 0.85; }
+
+.quick-select {
+  padding: $space-1 $space-2;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--motion-state);
+}
+.quick-select:hover, .quick-select:focus { border-color: var(--primary); }
+.quick-select.is-block { width: 100%; padding: $space-2 $space-3; }
+
+.state-block { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: $space-3; min-height: 40vh; text-align: center; }
+.state-block h2 { margin: 0; }
+.state-block p { margin: 0; color: var(--on-surface-variant); max-width: 420px; }
+
+.is-done-text { color: var(--on-surface-variant); text-decoration: line-through; }
+
+@media (max-width: 1023px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .detail-page { gap: $space-5; }
+  .metric-grid { grid-template-columns: 1fr; }
+}
+
+.confirm-delete p { margin: $space-1 0 0; color: var(--on-surface-variant); }
+.confirm-delete .modal-actions { display: flex; justify-content: flex-end; gap: $space-2; margin-top: $space-3; }

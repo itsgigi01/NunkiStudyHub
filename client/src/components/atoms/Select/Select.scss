@@ -1,0 +1,26 @@
+﻿@use "../../../styles/variables" as *;
+
+.field { margin-bottom: $space-3; }
+.field label {
+  display: block;
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  letter-spacing: var(--tracking-label-md);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  margin-bottom: $space-1;
+}
+.field select {
+  width: 100%;
+  padding: $space-2 $space-3;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  transition: border-color var(--motion-state);
+}
+.field select:focus { border-color: var(--primary); }
+.error-text { color: var(--error); font-size: var(--text-body-md); margin: $space-1 0 0; }

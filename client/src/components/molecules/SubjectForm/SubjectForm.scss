@@ -1,0 +1,21 @@
+@use "../../../styles/variables" as *;
+
+.subject-form { display: flex; flex-direction: column; gap: $space-3; }
+.subject-form .field { margin-bottom: 0; }
+.subject-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: $space-3; }
+.subject-form .color-palette { display: flex; flex-wrap: wrap; gap: $space-2; }
+.subject-form .color-swatch {
+  width: 32px;
+  height: 32px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: border-color var(--motion-state), transform var(--motion-state);
+}
+.subject-form .color-swatch:hover { transform: scale(1.06); }
+.subject-form .color-swatch.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--surface-lowest) inset;
+}
+@media (max-width: 767px) { .subject-form-row { grid-template-columns: 1fr; } }
+.subject-form .modal-actions { display: flex; justify-content: flex-end; gap: $space-2; margin-top: $space-1; }

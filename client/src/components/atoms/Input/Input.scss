@@ -1,0 +1,40 @@
+﻿@use "../../../styles/variables" as *;
+
+.field { margin-bottom: $space-3; }
+.field label {
+  display: block;
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  letter-spacing: var(--tracking-label-md);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  margin-bottom: $space-1;
+}
+.field input, .field textarea {
+  width: 100%;
+  padding: $space-2 $space-3;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  transition: border-color var(--motion-state), background var(--motion-state);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--on-surface-variant); }
+.field input:focus, .field textarea:focus { border-color: var(--primary); }
+.field textarea { min-height: 96px; resize: vertical; }
+.field-underline label { font-size: var(--text-label-lg); line-height: var(--leading-label-lg); letter-spacing: var(--tracking-label-lg); }
+.field-underline input {
+  padding: $space-2 0;
+  border: none;
+  border-bottom: 1px solid var(--outline-variant);
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+}
+.field-underline input:focus { border-bottom-color: var(--primary); }
+.error-text { color: var(--error); font-size: var(--text-body-md); margin: $space-1 0 0; }
+.form-error { margin-bottom: $space-2; }

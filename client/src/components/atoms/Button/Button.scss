@@ -1,0 +1,26 @@
+﻿@use "../../../styles/variables" as *;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-2 $space-3;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: var(--text-title-sm);
+  line-height: var(--leading-title-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion-state), border-color var(--motion-state), color var(--motion-state);
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-secondary { background: var(--surface-lowest); color: var(--on-surface); border-color: var(--outline-variant); }
+.btn-secondary:hover:not(:disabled) { background: var(--surface-container); }
+.btn-danger { background: var(--error); color: var(--on-primary); }
+.btn-ghost { background: transparent; color: var(--on-surface-variant); padding: $space-1 $space-2; }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-container); color: var(--on-surface); }
+.full-width { width: 100%; }

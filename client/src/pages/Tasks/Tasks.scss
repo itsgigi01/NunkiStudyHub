@@ -1,0 +1,75 @@
+@use "../../styles/variables" as *;
+
+.tasks-page { display: flex; flex-direction: column; gap: $space-4; }
+.tasks-page .page-header { margin-bottom: 0; align-items: center; }
+.tasks-page .page-header .material-symbols-outlined { font-size: 20px; }
+.tasks-state { display: flex; min-height: 30vh; align-items: center; justify-content: center; text-align: center; }
+
+.task-filters { display: flex; flex-wrap: wrap; align-items: center; gap: $space-2; }
+.task-filters .search-bar { flex: 1; min-width: 200px; }
+.task-filters .quick-select { padding: $space-2 $space-3; background: var(--surface-lowest); }
+
+.task-folders { display: flex; flex-direction: column; gap: $space-3; }
+.task-folder { border: 1px solid var(--outline-variant); border-radius: var(--radius-md); background: var(--surface-lowest); overflow: hidden; }
+.task-folder-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border: 0;
+  background: var(--surface-low);
+  color: var(--on-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--motion-state);
+}
+.task-folder-head.is-open { border-bottom: 1px solid var(--outline-variant); }
+.task-folder-head:hover { background: var(--surface-container); }
+.task-folder-title {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  min-width: 0;
+  font-size: var(--text-title-md);
+  line-height: var(--leading-title-md);
+  font-weight: 600;
+}
+.task-folder-info { display: flex; align-items: center; gap: $space-2; flex-shrink: 0; color: var(--on-surface-variant); }
+.folder-icon { color: var(--on-surface-variant); font-size: 20px; }
+.folder-icon.is-accent { color: var(--primary); }
+
+.folder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border-top: 1px solid var(--outline-variant);
+  transition: background var(--motion-state);
+}
+.folder-row:first-child { border-top: 0; }
+.folder-row:hover { background: var(--surface-low); }
+.folder-row.is-active, .folder-row.is-active:hover { background: var(--primary-container); }
+.folder-row-main { display: flex; flex: 1; align-items: center; gap: $space-3; min-width: 0; }
+.folder-row-main input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex-shrink: 0; accent-color: var(--primary); }
+.folder-row-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--motion-state);
+}
+.folder-row-title:hover { color: var(--primary); }
+.folder-row-side { display: flex; align-items: center; gap: $space-2; flex-shrink: 0; }
+.folder-row .pill-subject { font-size: var(--text-label-md); }
+.task-folder-empty { margin: 0; padding: $space-4; color: var(--on-surface-variant); }
+
+@media (max-width: 767px) {
+  .folder-row-side { flex-wrap: wrap; }
+  .folder-row-title { white-space: normal; }
+}

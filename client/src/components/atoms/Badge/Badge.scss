@@ -1,0 +1,19 @@
+﻿@use "../../../styles/variables" as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: $space-1 $space-2;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  line-height: var(--leading-label-md);
+  letter-spacing: var(--tracking-label-md);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge-in_progress, .badge-medium { background: var(--surface-container); color: var(--on-surface-variant); border-color: transparent; }
+.badge-done, .badge-low { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+.badge-high { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }

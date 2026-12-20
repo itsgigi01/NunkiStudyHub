@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  
+  <circle cx="30" cy="34" r="24" fill="#D9573B" />
+  
+  <text x="30" y="45" text-anchor="middle" font-family="Georgia, &#39;Times New Roman&#39;, serif" font-size="33" font-weight="700" fill="#F6F1E7">N</text>
+  
+  <g transform="translate(50 15)">
+    <path d="M0 -13 C1.5 -3.5 3.5 -1.5 13 0 C3.5 1.5 1.5 3.5 0 13 C-1.5 3.5 -3.5 1.5 -13 0 C-3.5 -1.5 -1.5 -3.5 0 -13 Z" fill="#1F2430" stroke="#F6F1E7" stroke-width="5" stroke-linejoin="round" />
+  </g>
+</svg>

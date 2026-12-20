@@ -1,0 +1,58 @@
+.task-panel-backdrop { position: fixed; inset: 0; background: rgba(31, 36, 48, 0.32); z-index: 1100; }
+.task-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100%);
+  background: var(--surface-lowest);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  animation: panel-in 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes panel-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .task-panel { animation: none; } }
+
+.panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px; border-bottom: 1px solid var(--border); }
+.panel-header h2 { margin: 4px 0 0; font-size: 22px; }
+.panel-subject { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.panel-subject-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+.panel-close { background: none; border: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--ink-muted); }
+.panel-close:hover { color: var(--ink); }
+.panel-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+.panel-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.panel-section h3 { margin: 0 0 8px; font-size: 14px; }
+.panel-section p { margin: 0; }
+.muted { color: var(--ink-muted); font-size: 13px; }
+.subtask-list { display: flex; flex-direction: column; gap: 8px; }
+.subtask { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+.subtask input { margin-top: 2px; accent-color: var(--accent-strong); }
+.subtask.is-done span { color: var(--ink-muted); text-decoration: line-through; }
+.subtask-form, .comment-form { display: flex; gap: 8px; margin-top: 10px; }
+.subtask-form input, .comment-form input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.panel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.comment-list { display: flex; flex-direction: column; gap: 10px; }
+.comment { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.comment:last-child { border-bottom: none; }
+.comment-head { display: flex; justify-content: space-between; gap: 8px; }
+.comment-author { font-size: 12px; font-weight: 600; }
+.comment-delete { background: none; border: none; padding: 0; font-size: 11px; color: var(--ink-muted); cursor: pointer; }
+.comment-delete:hover { color: var(--ink); }
+.comment-text { margin: 4px 0; font-size: 13px; white-space: pre-wrap; }
+.comment-date { font-size: 11px; color: var(--ink-muted); }
+
+.panel-controls { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.panel-status { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-muted); }
+.panel-status select { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-family: var(--font-body); font-size: 13px; }
+.panel-edit-form { display: flex; flex-direction: column; gap: 12px; }
+.panel-edit-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel-edit-form textarea { min-height: 80px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-family: var(--font-body); font-size: 13px; resize: vertical; }
+.panel-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.panel-delete-row { display: flex; padding-top: 4px; }
+.panel-delete-btn { color: var(--error); border-color: var(--error); }
+.panel-delete-btn:hover:not(:disabled) { background: var(--error-container); color: var(--on-error-container); }
+.panel-delete-confirm { padding: 12px; border: 1px solid var(--error); border-radius: var(--radius); background: var(--error-container); color: var(--on-error-container); }
+.panel-delete-confirm p { margin: 0 0 10px; font-size: 13px; }
+.panel-detail-link { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--primary); } .panel-detail-link:hover { text-decoration: underline; }
