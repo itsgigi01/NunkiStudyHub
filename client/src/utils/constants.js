@@ -1,4 +1,5 @@
-﻿export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+﻿// Producción sin variable: se usa /api, que Vercel reenvía al servidor (ver client/vercel.json).
+export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : "http://localhost:4000/api");
 
 export const STATUS = {
   todo: { label: "Por hacer", color: "#8A6A5B" },
