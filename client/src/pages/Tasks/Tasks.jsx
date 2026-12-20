@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/atoms/Button/Button.jsx";
 import Spinner from "../../components/atoms/Spinner/Spinner.jsx";
@@ -6,8 +6,8 @@ import SearchBar from "../../components/molecules/SearchBar/SearchBar.jsx";
 import TaskFormModal from "../../components/molecules/TaskFormModal/TaskFormModal.jsx";
 import { useNotify } from "../../context/NotificationContext.jsx";
 import { useModal } from "../../hooks/useModal.js";
-import { listSubjects } from "../../services/subject.service.js";
-import { listTasks, updateTaskStatus } from "../../services/task.service.js";
+import { listSubjects, peekSubjects } from "../../services/subject.service.js";
+import { listTasks, peekTasks, updateTaskStatus } from "../../services/task.service.js";
 import { subjectPill } from "../../utils/constants.js";
 import { dateKey, formatDate } from "../../utils/formatters.js";
 import "./Tasks.scss";
@@ -49,10 +49,18 @@ const matchesDue = (task, due, todayKey, weekEnd) => {
 
 const STATUS_OPTIONS = [["todo", "Por hacer"], ["in_progress", "En progreso"], ["done", "Terminado"]];
 
+const peekTasksPage = () => {
+  const cachedSubjects = peekSubjects();
+  const cachedTasks = peekTasks();
+  return cachedSubjects && cachedTasks ? { subjects: cachedSubjects, tasks: cachedTasks } : null;
+};
+
 export default function Tasks() {
-  const [subjects, setSubjects] = useState([]);
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initial] = useState(peekTasksPage);
+  const [subjects, setSubjects] = useState(() => initial?.subjects || []);
+  const [tasks, setTasks] = useState(() => initial?.tasks || []);
+  const [loading, setLoading] = useState(!initial);
+  const loadedOnce = useRef(!!initial);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [search, setSearch] = useState("");
@@ -75,11 +83,16 @@ export default function Tasks() {
     if (query.trim()) params.q = query.trim();
 
     Promise.all([listSubjects(), listTasks(params)])
-      .then(([subjectData, taskData]) => { if (alive) { setSubjects(subjectData); setTasks(taskData); setError(""); } })
-      .catch((err) => { if (alive) setError(err.response?.data?.message || "No se pudieron cargar las tareas"); })
+      .then(([subjectData, taskData]) => { if (alive) { loadedOnce.current = true; setSubjects(subjectData); setTasks(taskData); setError(""); } })
+      .catch((err) => {
+        if (!alive) return;
+        const message = err.response?.data?.message || "No se pudieron cargar las tareas";
+        if (loadedOnce.current) notify.error(message);
+        else setError(message);
+      })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [filters.subject, filters.status, query, refresh]);
+  }, [filters.subject, filters.status, query, refresh, notify]);
 
   const grouped = useMemo(() => {
     const todayKey = dateKey(new Date());

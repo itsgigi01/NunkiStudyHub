@@ -4,6 +4,7 @@ import { Task } from "../models/Task.js";
 import { Comment } from "../models/Comment.js";
 import { PomodoroSession } from "../models/PomodoroSession.js";
 import { AppError } from "../utils/AppError.js";
+import { clearAuthCache } from "../middlewares/authMiddleware.js";
 
 const canSee = (userId) => ({ $or: [{ owner: userId }, { members: userId }] });
 const toId = (value) => {
@@ -63,6 +64,7 @@ export const createSubject = async (req, res, next) => {
     const subject = await Subject.create({
       name: String(name).trim(), color, icon, professor, term, schedule, room, members: members || [], owner: req.user._id,
     });
+    clearAuthCache();
     res.status(201).json({ success: true, data: subject });
   } catch (err) { next(err); }
 };
@@ -75,6 +77,7 @@ export const updateSubject = async (req, res, next) => {
       if (req.body[field] !== undefined) subject[field] = req.body[field];
     }
     await subject.save();
+    clearAuthCache();
     res.json({ success: true, data: subject });
   } catch (err) { next(err); }
 };
@@ -93,6 +96,7 @@ export const deleteSubject = async (req, res, next) => {
       ]);
     }
     await subject.deleteOne();
+    clearAuthCache();
 
     res.json({ success: true, data: { message: "Materia eliminada" } });
   } catch (err) { next(err); }

@@ -1,6 +1,7 @@
 ﻿import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { safeUser } from "./auth.controller.js";
+import { clearAuthCache } from "../middlewares/authMiddleware.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SPOTIFY = /spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?playlist\/[\w-]+/i;
@@ -39,6 +40,7 @@ export const updateMe = async (req, res, next) => {
     }
     if (settings !== undefined) user.settings = mergeSettings(user.settings, settings);
     await user.save();
+    clearAuthCache();
     res.json({ success: true, data: safeUser(user) });
   } catch (err) { next(err); }
 };
@@ -52,6 +54,7 @@ export const changePassword = async (req, res, next) => {
     if (!(await user.comparePassword(currentPassword))) throw new AppError("La contraseña actual es incorrecta", 400);
     user.password = newPassword;
     await user.save();
+    clearAuthCache();
     res.json({ success: true, data: { message: "Contraseña actualizada" } });
   } catch (err) { next(err); }
 };
@@ -68,6 +71,7 @@ export const addPlaylist = async (req, res, next) => {
     const user = await User.findById(req.user._id);
     user.playlists.push({ name: String(name).trim(), spotifyUrl: String(spotifyUrl).trim() });
     await user.save();
+    clearAuthCache();
     res.status(201).json({ success: true, data: user.playlists });
   } catch (err) { next(err); }
 };
@@ -79,6 +83,7 @@ export const removePlaylist = async (req, res, next) => {
     if (!playlist) throw new AppError("Playlist no encontrada", 404);
     user.playlists.pull(playlist._id);
     await user.save();
+    clearAuthCache();
     res.json({ success: true, data: user.playlists });
   } catch (err) { next(err); }
 };

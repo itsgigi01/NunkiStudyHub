@@ -98,9 +98,8 @@ Definidas en `client/src/App.jsx`:
 | `/` | — | Redirige a `/home`. |
 | `*` | `NotFound` | Página 404 **dentro** del layout (con sesión); sin sesión, el guard lleva a `/login`. |
 
-**Por qué `/tasks/:id` redirigía a `/home`:** la ruta no existía y el comodín `*` mandaba todo lo
-desconocido a `/home`. Ahora la ruta existe y el comodín muestra un 404 en lugar de una redirección
-silenciosa. React Router compara sin distinguir mayúsculas, así que `/Tasks/123` también resuelve.
+**Resolución de rutas:** `/subjects/:id` y `/tasks/:id` están declaradas antes del comodín `*`, que muestra
+un 404 dentro del layout. React Router compara sin distinguir mayúsculas, así que `/Tasks/123` también resuelve.
 
 ### Pantallas de detalle
 
@@ -167,17 +166,32 @@ silenciosa. React Router compara sin distinguir mayúsculas, así que `/Tasks/12
     nombres de clase deben ser únicos entre pantallas. Las piezas compartidas viven en `styles/_detail.scss`
     y las de cada pantalla llevan prefijo propio (`folder-row-*` en Tareas, `task-row` es de Inicio).
 11. **Seed explícito.** `npm run seed` borra y recarga las colecciones; nunca se ejecuta al iniciar el servidor.
-12. **Spotify.** El reproductor es un `<iframe>` dentro de Pomodoro y se desmonta al cambiar de pantalla, por
-    lo que la música se corta al navegar. Mantenerla requeriría montar el iframe en el `Layout` (fuera del
-    `<Outlet/>`); está analizado pero no implementado.
+12. **Spotify.** El reproductor es un `<iframe>` embebido en la pantalla de Pomodoro. Las playlists se guardan
+    por usuario y se convierten a la URL de embed de Spotify.
 
-## 8. Configuración y prueba
+## 8. Despliegue
 
-Copiar `.env.example` como `.env` en `server/` y en `client/`, instalar dependencias en ambos paquetes y
-ejecutar `npm run dev` en cada uno. Los valores y los usuarios de prueba están en `README.md`.
-Para verificar el cliente: `npm run lint` y `npm run build` dentro de `client/`.
+```
+Navegador → Vercel (client, estáticos) ──/api/*──► Render (server, Express) → MongoDB Atlas
+```
 
-## 9. Archivos ignorados por Git
+- **Base de datos:** MongoDB Atlas. La API se conecta con `MONGO_URI`; Atlas debe permitir la conexión desde Render
+  (Network Access).
+- **API (Render):** Root Directory `server`, build `npm install`, start `npm start`. Variables: `MONGO_URI`,
+  `JWT_SECRET`, `CLIENT_URL` y `NODE_ENV=production`. Render define `PORT`. Estado en `/api/health`.
+- **Cliente (Vercel):** Root Directory `client`. `client/vercel.json` reescribe `/api/:path*` hacia la API de Render
+  y el resto hacia `index.html`. Con esa reescritura el navegador solo habla con el dominio de Vercel, y en
+  producción `API_URL` vale `/api` si no se define `VITE_API_URL` (`utils/constants.js`).
+- **CORS:** la API acepta el origen de `CLIENT_URL`, que debe coincidir exactamente con el dominio del cliente
+  (sin barra final).
+
+## 9. Configuración y prueba
+
+Copiar `.env.example` como `.env` en `server/` y en `client/`, completar `MONGO_URI` con la URI de Atlas,
+instalar dependencias en ambos paquetes y ejecutar `npm run dev` en cada uno. Los valores y los usuarios de
+prueba están en `README.md`. Para verificar el cliente: `npm run lint` y `npm run build` dentro de `client/`.
+
+## 10. Archivos ignorados por Git
 
 `.gitignore` excluye dependencias (`node_modules/`), compilados (`dist/`, `.vite/`), variables de entorno
 (`.env`, `.env.*`, salvo `.env.example`), logs, cobertura, cachés de herramientas, archivos de editor y del

@@ -22,8 +22,8 @@ editorial cálida de papel, está pensada para escritorio y se adapta a tablet y
 
 - **Cliente:** React 19, Vite 8, React Router 7, Sass y Recharts (gráficos cargados bajo demanda).
 - **Servidor:** Node.js (ES modules), Express 4, Mongoose 8, JWT y bcrypt.
-- **Base de datos:** MongoDB. Por defecto se usa la base `nunki`.
-- **Requisitos:** Node.js `^20.19.0` o `>=22.12.0`, y MongoDB en local o una URI de Atlas.
+- **Base de datos:** MongoDB Atlas, en una base llamada `nunki`.
+- **Requisitos:** Node.js `^20.19.0` o `>=22.12.0`, y una base de datos en MongoDB Atlas.
 
 ## Estructura
 
@@ -67,9 +67,6 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Si Vite avisa que ya hay otro proceso de desarrollo para el proyecto, cerrá la otra terminal
-(o reutilizá la pestaña que ya está abierta): solo puede haber un `npm run dev` por proyecto.
-
 Para producción, `npm run build` dentro de `client/` genera `client/dist` y `npm start`
 dentro de `server/` levanta la API.
 
@@ -93,16 +90,16 @@ dentro de `server/` levanta la API.
 | Variable | Descripción | Valor por defecto |
 | --- | --- | --- |
 | `PORT` | Puerto de la API | `4000` |
-| `MONGO_URI` | URI de MongoDB (la base del path se usa como nombre) | `mongodb://127.0.0.1:27017/nunki` |
-| `JWT_SECRET` | Secreto para firmar los tokens | `change_me` (cambiar) |
-| `CLIENT_URL` | Origen permitido por CORS | `http://localhost:5173` |
+| `MONGO_URI` | URI de conexión a MongoDB Atlas (el nombre de la base va al final del path) | `mongodb+srv://usuario:clave@cluster.mongodb.net/nunki` |
+| `JWT_SECRET` | Secreto para firmar los tokens | un valor propio y largo |
+| `CLIENT_URL` | Origen del cliente permitido por CORS, sin barra final | `http://localhost:5173` (desarrollo) |
 | `NODE_ENV` | Entorno informado por `/api/health` | `development` |
 
 `client/.env`:
 
 | Variable | Descripción | Valor por defecto |
 | --- | --- | --- |
-| `VITE_API_URL` | Base de la API | `http://localhost:4000/api` |
+| `VITE_API_URL` | Base de la API (opcional). Sin definir: `http://localhost:4000/api` en desarrollo y `/api` en producción | `http://localhost:4000/api` |
 
 Los archivos `.env` están ignorados por Git; los ejemplos versionados son `.env.example`.
 
@@ -124,6 +121,21 @@ una base de prueba. Todas las cuentas usan la contraseña `nunki1234`:
 
 Valentina trae cuatro materias (Programación Web, Base de Datos, Álgebra e Inglés), diez tareas y
 sesiones de Pomodoro de distintas duraciones (de 15 a 90 minutos de enfoque).
+
+## Despliegue
+
+| Parte | Servicio | Dirección |
+| --- | --- | --- |
+| Base de datos | MongoDB Atlas | — |
+| API | Render (Root Directory `server`, `npm install` / `npm start`) | `https://nunkistudyhub.onrender.com` |
+| Cliente | Vercel (Root Directory `client`) | `https://nunkistudyhub.vercel.app` |
+
+El cliente llama a `/api` en su propio dominio y `client/vercel.json` reenvía esas peticiones a la API de
+Render; el resto de las rutas se resuelve con `index.html` para que las direcciones directas (por ejemplo
+`/tasks/123`) funcionen al recargar. El estado de la API se consulta en `/api/health`.
+
+Variables de la API en Render: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` y `NODE_ENV=production`.
+En Atlas, **Network Access** debe permitir la conexión desde Render.
 
 ## Rutas de la aplicación
 

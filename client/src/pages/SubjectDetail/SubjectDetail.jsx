@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/atoms/Button/Button.jsx";
 import Modal from "../../components/atoms/Modal/Modal.jsx";
@@ -9,13 +9,21 @@ import TaskFormModal from "../../components/molecules/TaskFormModal/TaskFormModa
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useNotify } from "../../context/NotificationContext.jsx";
 import { useModal } from "../../hooks/useModal.js";
-import { getSubject, updateSubject, deleteSubject } from "../../services/subject.service.js";
-import { listTasks, updateTaskStatus } from "../../services/task.service.js";
+import { getSubject, peekSubjects, updateSubject, deleteSubject } from "../../services/subject.service.js";
+import { listTasks, peekTasks, updateTaskStatus } from "../../services/task.service.js";
 import { STATUS, POMODORO_DEFAULTS, subjectPill } from "../../utils/constants.js";
 import { dateKey, formatDate, isNotFound } from "../../utils/formatters.js";
 import "./SubjectDetail.scss";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Si la lista de materias y tareas ya se cargó, el detalle se arma al instante y luego se actualiza.
+const peekSubjectPage = (id) => {
+  const subject = peekSubjects()?.find((s) => s._id === id);
+  const allTasks = peekTasks();
+  if (!subject || !allTasks) return null;
+  return { subject, tasks: allTasks.filter((t) => String(t.subject?._id || t.subject) === id) };
+};
 
 export default function SubjectDetail() {
   const { id } = useParams();
@@ -25,9 +33,11 @@ export default function SubjectDetail() {
   const editModal = useModal();
   const deleteModal = useModal();
   const taskModal = useModal();
-  const [subject, setSubject] = useState(null);
-  const [tasks, setTasks] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | ready | notfound | error
+  const [initial] = useState(() => peekSubjectPage(id));
+  const [subject, setSubject] = useState(() => initial?.subject || null);
+  const [tasks, setTasks] = useState(() => initial?.tasks || []);
+  const [status, setStatus] = useState(initial ? "ready" : "loading"); // loading | ready | notfound | error
+  const loadedOnce = useRef(!!initial);
   const [saving, setSaving] = useState(false);
   const [now] = useState(() => Date.now());
   const [refresh, setRefresh] = useState(0);
@@ -37,13 +47,19 @@ export default function SubjectDetail() {
     Promise.all([getSubject(id), listTasks({ subject: id })])
       .then(([subjectData, taskData]) => {
         if (!alive) return;
+        loadedOnce.current = true;
         setSubject(subjectData);
         setTasks(taskData);
         setStatus("ready");
       })
-      .catch((err) => { if (alive) setStatus(isNotFound(err) ? "notfound" : "error"); });
+      .catch((err) => {
+        if (!alive) return;
+        if (isNotFound(err)) setStatus("notfound");
+        else if (loadedOnce.current) notify.error("No se pudo actualizar la materia");
+        else setStatus("error");
+      });
     return () => { alive = false; };
-  }, [id, refresh]);
+  }, [id, refresh, notify]);
 
   const reload = () => setRefresh((n) => n + 1);
 

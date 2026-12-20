@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/atoms/Button/Button.jsx";
 import Input from "../../components/atoms/Input/Input.jsx";
@@ -10,9 +10,9 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useNotify } from "../../context/NotificationContext.jsx";
 import { useForm } from "../../hooks/useForm.js";
 import { useModal } from "../../hooks/useModal.js";
-import { listSubjects } from "../../services/subject.service.js";
-import { getTask, updateTask, updateTaskStatus, deleteTask } from "../../services/task.service.js";
-import { listComments, createComment, deleteComment } from "../../services/comment.service.js";
+import { listSubjects, peekSubjects } from "../../services/subject.service.js";
+import { getTask, peekTasks, updateTask, updateTaskStatus, deleteTask } from "../../services/task.service.js";
+import { listComments, peekComments, createComment, deleteComment } from "../../services/comment.service.js";
 import { PRIORITY, TASK_TYPE, subjectPill } from "../../utils/constants.js";
 import { dateKey, formatDate, formatLongDate, formatMinutes, initials, isNotFound } from "../../utils/formatters.js";
 import "./TaskDetail.scss";
@@ -99,10 +99,14 @@ export default function TaskDetail() {
   const notify = useNotify();
   const editModal = useModal();
   const deleteModal = useModal();
-  const [task, setTask] = useState(null);
-  const [subjects, setSubjects] = useState([]);
-  const [comments, setComments] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | ready | notfound | error
+  // Si la tarea ya está en la lista cargada, la pantalla se arma al instante y luego se actualiza.
+  const [cachedTask] = useState(() => peekTasks()?.find((t) => t._id === id) || null);
+  const [task, setTask] = useState(cachedTask);
+  const [subjects, setSubjects] = useState(() => peekSubjects() || []);
+  const [comments, setComments] = useState(() => peekComments(id) || []);
+  const [commentsReady, setCommentsReady] = useState(() => !!peekComments(id));
+  const [status, setStatus] = useState(cachedTask ? "ready" : "loading"); // loading | ready | notfound | error
+  const loadedOnce = useRef(!!cachedTask);
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const { values, onChange, setValues } = useForm({ comment: "", subtask: "" });
@@ -112,14 +116,21 @@ export default function TaskDetail() {
     Promise.all([getTask(id), listComments(id), listSubjects().catch(() => [])])
       .then(([taskData, commentData, subjectData]) => {
         if (!alive) return;
+        loadedOnce.current = true;
         setTask(taskData);
         setComments(commentData);
+        setCommentsReady(true);
         setSubjects(subjectData);
         setStatus("ready");
       })
-      .catch((err) => { if (alive) setStatus(isNotFound(err) ? "notfound" : "error"); });
+      .catch((err) => {
+        if (!alive) return;
+        if (isNotFound(err)) setStatus("notfound");
+        else if (loadedOnce.current) notify.error("No se pudo actualizar la tarea");
+        else setStatus("error");
+      });
     return () => { alive = false; };
-  }, [id, refresh]);
+  }, [id, refresh, notify]);
 
   const merge = (updated) => setTask((prev) => ({ ...prev, ...updated, subject: updated.subject && typeof updated.subject === "object" ? updated.subject : prev.subject }));
 
@@ -274,7 +285,8 @@ export default function TaskDetail() {
           <section aria-label="Comentarios" className="surface-card">
             <h2>Comentarios</h2>
             <div className="comment-rows">
-              {comments.length === 0 && <p className="task-muted">Todavía no hay comentarios.</p>}
+              {!commentsReady && <p className="task-muted">Cargando comentarios…</p>}
+              {commentsReady && comments.length === 0 && <p className="task-muted">Todavía no hay comentarios.</p>}
               {comments.map((c) => (
                 <div className="comment-row" key={c._id}>
                   <span className="comment-avatar" aria-hidden="true">{initials(c.author)}</span>

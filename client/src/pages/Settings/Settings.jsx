@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import Button from "../../components/atoms/Button/Button.jsx";
 import Spinner from "../../components/atoms/Spinner/Spinner.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -32,7 +32,9 @@ export default function Settings() {
   const setProfileValues = profile.setValues;
   const setDurationValues = durations.setValues;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!user);
+  const touched = useRef(false);
+  const hadUser = useRef(!!user);
   const [error, setError] = useState("");
   const [profileError, setProfileError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -44,19 +46,22 @@ export default function Settings() {
     me()
       .then((data) => {
         if (!alive) return;
-        setProfileValues({ name: data.name, email: data.email });
-        setDurationValues({ ...POMODORO_DEFAULTS, ...(data.settings?.pomodoro || {}) });
+        if (!touched.current) {
+          setProfileValues({ name: data.name, email: data.email });
+          setDurationValues({ ...POMODORO_DEFAULTS, ...(data.settings?.pomodoro || {}) });
+        }
         updateUser(data);
         setError("");
       })
       .catch((err) => {
-        if (alive) setError(err.response?.data?.message || "No se pudo cargar la configuración");
+        if (alive && !hadUser.current) setError(err.response?.data?.message || "No se pudo cargar la configuración");
       })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [setProfileValues, setDurationValues, updateUser]);
 
   const changeProfile = (e) => {
+    touched.current = true;
     if (profileError) setProfileError("");
     profile.onChange(e);
   };
@@ -65,6 +70,7 @@ export default function Settings() {
     password.onChange(e);
   };
   const changeDuration = (e) => {
+    touched.current = true;
     if (durationError) setDurationError("");
     durations.onChange(e);
   };
