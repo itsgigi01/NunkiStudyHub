@@ -28,7 +28,7 @@ Navegador → React (pages/context/hooks) → services/*.js → axios (api.js)
   La contraseña se hashea con bcrypt (12 rondas) en el hook `pre("save")` del modelo.
 - **Ingreso** (`POST /auth/login`): compara con `comparePassword`; ante credenciales inválidas
   responde 401 con un mensaje genérico.
-- **Token:** JWT con solo el id del usuario, firmado con `JWT_SECRET` y con **1 día** de vida
+- **Token:** JWT con solo el id del usuario, firmado con `JWT_SECRET` (obligatoria: sin ella el servidor no arranca) y con **1 día** de vida
   (`server/src/utils/jwt.js`). Al vencer, la API responde 401 y el cliente cierra la sesión.
 - **Cliente:** `AuthContext` expone `login`, `register`, `logout` y `updateUser`. Login y registro comparten
   la misma persistencia (token y usuario en `localStorage`) y limpian la caché de datos.
@@ -159,7 +159,9 @@ un 404 dentro del layout. React Router compara sin distinguir mayúsculas, así 
 6. **Pomodoro preciso.** El temporizador se basa en marcas de tiempo (`Date.now()`) para seguir exacto en
    pestañas en segundo plano. Actualiza el título del documento y avisa con Web Audio y Notification API.
 7. **Gráficos bajo demanda.** Recharts se carga con `React.lazy` desde `SessionCharts`.
-8. **Tema persistido.** El tema se guarda en `settings.theme` del usuario y se aplica con variables CSS.
+8. **Tema claro y oscuro.** Se cambia con el botón de la barra superior. `ThemeContext` lo guarda en `localStorage`
+   (`nunki_theme`) y lo aplica con variables CSS (`data-theme` en `<html>`). El modelo `User` admite `settings.theme`,
+   pero la interfaz hoy no lo envía al servidor.
 9. **Accesibilidad y responsive.** Los diálogos atrapan el foco y cierran con Esc; los modales tienen alto
    máximo con scroll interno; el layout usa una columna y drawer lateral por debajo de 1024px.
 10. **CSS global compartido.** Los estilos de cada pantalla son globales (no hay CSS Modules), así que los

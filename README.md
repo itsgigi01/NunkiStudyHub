@@ -7,7 +7,7 @@ editorial cálida de papel, está pensada para escritorio y se adapta a tablet y
 
 ## Funcionalidades
 
-- **Cuenta:** registro, ingreso y sesión con token de 1 día. Tema claro u oscuro.
+- **Cuenta:** registro, ingreso y sesión con token de 1 día. Tema claro u oscuro desde el botón de la barra superior.
 - **Materias:** grilla de tarjetas con progreso y pendientes. Cada materia tiene su propia pantalla con
   métricas, tareas, y datos de cursada (docente, horario, aula, próxima entrega).
 - **Tareas:** búsqueda y filtros (materia, estado, entrega) con carpetas colapsables por horizonte:
@@ -15,8 +15,8 @@ editorial cálida de papel, está pensada para escritorio y se adapta a tablet y
   subtareas, comentarios, prioridad, fecha y tiempo estimado.
 - **Calendario:** vista mensual y semanal con las tareas coloreadas por materia.
 - **Pomodoro:** temporizador con duraciones configurables, vínculo con una tarea, reproductor de
-  Spotify y estadísticas (racha, tiempo por materia y gráficos de 7 y 30 días).
-- **Configuración:** datos de la cuenta, contraseña, duraciones del Pomodoro, tema y playlists.
+  Spotify (playlists guardadas por usuario) y estadísticas (racha, tiempo por materia y gráfico de 7 y 30 días).
+- **Configuración:** perfil (nombre y correo), cambio de contraseña y duraciones del Pomodoro.
 
 ## Stack
 
@@ -91,7 +91,7 @@ dentro de `server/` levanta la API.
 | --- | --- | --- |
 | `PORT` | Puerto de la API | `4000` |
 | `MONGO_URI` | URI de conexión a MongoDB Atlas (el nombre de la base va al final del path) | `mongodb+srv://usuario:clave@cluster.mongodb.net/nunki` |
-| `JWT_SECRET` | Secreto para firmar los tokens | un valor propio y largo |
+| `JWT_SECRET` | Secreto para firmar los tokens. **Obligatoria**: si falta, el servidor no arranca (`Falta la variable de entorno JWT_SECRET`) | un valor propio, largo y aleatorio |
 | `CLIENT_URL` | Origen del cliente permitido por CORS, sin barra final | `http://localhost:5173` (desarrollo) |
 | `NODE_ENV` | Entorno informado por `/api/health` | `development` |
 
